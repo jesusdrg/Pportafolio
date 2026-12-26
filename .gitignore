@@ -26,3 +26,4 @@ pnpm-debug.log*
 # working notes and full-size originals stay on this computer
 odd/
 assets/drawing/
+assets/angel/*.glb
