@@ -22,3 +22,7 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# working notes and full-size originals stay on this computer
+odd/
+assets/drawing/

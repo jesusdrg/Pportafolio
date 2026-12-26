@@ -1,0 +1,393 @@
+---
+import '@fontsource-variable/outfit'
+import { angel } from '../data/angel'
+import { useTranslations } from '../i18n/utils'
+
+interface Props {
+  lang: 'en' | 'es'
+}
+
+const { lang } = Astro.props
+const t = useTranslations(lang)
+const text = angel[lang]
+const home = lang === 'es' ? '/es/' : '/'
+const address = (code: string) => new URL(code === 'es' ? '/es/angel/' : '/angel/', Astro.site).href
+const media = '/images/projects/angel-game/making'
+const looks = ['center', 'left', 'right', 'up', 'down']
+const title = `${text.title}, jesusdrg`
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={text.summary} />
+    <meta name="theme-color" content="#050409" />
+    <link rel="canonical" href={address(lang)} />
+    <link rel="alternate" hreflang="en" href={address('en')} />
+    <link rel="alternate" hreflang="es" href={address('es')} />
+    <link rel="alternate" hreflang="x-default" href={address('en')} />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="jesusdrg" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={text.summary} />
+    <meta property="og:url" content={address(lang)} />
+    <meta property="og:image" content={new URL('/og.jpg', Astro.site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href={home}><img src="/liquid/mark.svg" alt="" width="1265" height="605" />jesusdrg</a>
+      <nav>
+        <a href={`${home}#projects`}>{text.back}</a>
+        <a href={lang === 'en' ? '/es/angel/' : '/angel/'} hreflang={lang === 'en' ? 'es' : 'en'} aria-label={t('nav.language')}>{lang === 'en' ? 'ES' : 'EN'}</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <h1>{text.title}</h1>
+          <p class="wip">{t('projects.wip')}</p>
+          <p>{text.summary}</p>
+          <p class="stack">Unity, C#, Blender, Krita</p>
+        </div>
+        <div class="drop"><video poster="/videos/angel-model.webp" width="730" height="790" muted loop playsinline preload="metadata" aria-label={text.modelLabel}><source src="/videos/angel-model.mp4" type="video/mp4" /></video></div>
+      </section>
+
+      <section class="drawing">
+        <img src={`${media}/drawing.webp`} alt={text.drawingLabel} width="1600" height="747" loading="lazy" />
+        <div>
+          <h2>{text.drawing.title}</h2>
+          <p>{text.drawing.body}</p>
+        </div>
+      </section>
+
+      <section class="side">
+        <div>
+          <h2>{text.eye.title}</h2>
+          <p>{text.eye.body}</p>
+        </div>
+        <div class="drop eye" role="img" aria-label={text.eyeLabel}>
+          {looks.map((look) => <img data-look={look} class:list={{ seen: look === 'center' }} src={`${media}/eye-${look}.webp`} alt="" width="720" height="720" loading="lazy" />)}
+        </div>
+      </section>
+
+      <section>
+        <div class="words">
+          <h2>{text.prototype.title}</h2>
+          <p>{text.prototype.body}</p>
+        </div>
+        <video class="wide" poster="/videos/angel-game.webp" width="860" height="484" muted loop playsinline preload="metadata" aria-label={text.prototypeLabel}><source src="/videos/angel-game.mp4" type="video/mp4" /></video>
+      </section>
+
+      <section>
+        <div class="words">
+          <h2>{text.arena.title}</h2>
+          <p>{text.arena.body}</p>
+        </div>
+        <ol class="arena">
+          {text.arena.steps.map((step, i) => (
+            <li><img src={`${media}/arena-${i + 1}.webp`} alt="" width="960" height="540" loading="lazy" /><p>{step}</p></li>
+          ))}
+        </ol>
+      </section>
+
+      <section>
+        <div class="words">
+          <h2>{text.attacks.title}</h2>
+          <p>{text.attacks.body}</p>
+        </div>
+        {text.attacks.list.map(({ id, name, body }) => (
+          <article>
+            <h3>{name}</h3>
+            <p>{body}</p>
+            <div class="frames">
+              {[1, 2, 3].map((n) => <img src={`${media}/${id}-${n}.webp`} alt="" width="640" height="360" loading="lazy" />)}
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section class="speed">
+        <p class="figure" aria-label={text.speed.label}><span>28</span><svg viewBox="0 0 60 24" aria-hidden="true"><path d="M2 12h54M46 3l10 9-10 9" /></svg><strong>77</strong></p>
+        <div>
+          <h2>{text.speed.title}</h2>
+          <p>{text.speed.body}</p>
+          <p class="links"><a href={`${home}#projects`}>{text.back}</a><a href={`${home}#contact`}>{t('nav.contact')}</a></p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
+
+<script>
+  // Videos only run while they are in sight, and never for those who asked for less motion.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const watch = new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target } of entries) {
+        const video = target as HTMLVideoElement
+        if (isIntersecting) video.play().catch(() => (video.controls = true))
+        else video.pause()
+      }
+    })
+    document.querySelectorAll('video').forEach((video) => watch.observe(video))
+  } else document.querySelectorAll('video').forEach((video) => (video.controls = true))
+
+  // The eye looks at the pointer.
+  const eye = document.querySelector<HTMLElement>('.eye')!
+  const looks = [...eye.querySelectorAll<HTMLElement>('[data-look]')]
+  addEventListener('pointermove', ({ clientX, clientY }) => {
+    const { left, top, width, height } = eye.getBoundingClientRect()
+    const x = (clientX - left) / width - 0.5
+    const y = (clientY - top) / height - 0.5
+    const look = Math.hypot(x, y) < 0.16 ? 'center' : Math.abs(x) > Math.abs(y) ? (x < 0 ? 'left' : 'right') : y < 0 ? 'up' : 'down'
+    looks.forEach((image) => image.classList.toggle('seen', image.dataset.look === look))
+  })
+</script>
+
+<style>
+  :global(html) {
+    background: #050409;
+    color: #f5f0ff;
+    font-family: 'Outfit Variable', sans-serif;
+  }
+  :global(body) {
+    margin: 0;
+    background: radial-gradient(90vw 70rem at 70% 0, #210b26, transparent), linear-gradient(#0c0611, #050409);
+    overflow-x: clip;
+  }
+  header,
+  nav,
+  .links {
+    display: flex;
+    align-items: center;
+  }
+  header {
+    justify-content: space-between;
+    padding: 3.2vh 5vw;
+  }
+  nav,
+  .links {
+    gap: 1.9rem;
+  }
+  a {
+    color: #f5f0ff;
+    text-decoration: none;
+  }
+  nav a,
+  .links a {
+    padding-bottom: 0.2rem;
+    border-bottom: 2px solid #c0003c;
+  }
+  a:focus-visible {
+    outline: 2px solid #a878ff;
+    outline-offset: 4px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .brand img {
+    width: 4.4rem;
+    height: auto;
+  }
+  main {
+    max-width: 82rem;
+    margin: 0 auto;
+    padding: 0 5vw 14vh;
+  }
+  section {
+    margin-top: 20vh;
+  }
+  .intro {
+    margin-top: 5vh;
+  }
+  .intro,
+  .side,
+  .speed {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 6vw;
+  }
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: clamp(3.4rem, 8vw, 7rem);
+    font-weight: 600;
+    padding-top: 0.1em;
+  }
+  h2 {
+    font-size: clamp(2rem, 3.6vw, 3.2rem);
+    font-weight: 600;
+  }
+  h3 {
+    font-size: 1.6rem;
+    font-weight: 600;
+  }
+  p {
+    max-width: 62ch;
+    margin: 1.1rem 0 0;
+    color: #d6c9e4;
+    font-size: clamp(1.05rem, 1.25vw, 1.3rem);
+    line-height: 1.62;
+    text-wrap: pretty;
+  }
+  .wip {
+    margin-top: 0.8rem;
+    color: #ff5a80;
+  }
+  .stack {
+    color: #a493b8;
+  }
+  img,
+  video {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  /* The same glass of the first page: a dark rim, violet light on one flank and red on the other. */
+  .drop {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 47% 53% 51% 49% / 52% 48% 52% 48%;
+    animation: sway 14s ease-in-out infinite alternate;
+  }
+  .drop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 0 0 2px #9b1d6e,
+      inset 0 0 3.5rem 0.6rem #0c0611,
+      inset 1.6rem 1.1rem 1.8rem -1.2rem #a878ff,
+      inset -1.7rem -1.2rem 2rem -1.2rem #ff2a63;
+  }
+  .drop video,
+  .drop img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @keyframes sway {
+    to {
+      border-radius: 54% 46% 47% 53% / 47% 54% 46% 53%;
+    }
+  }
+  .eye img {
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+  .eye img[data-look='center'],
+  .eye img.seen {
+    opacity: 1;
+  }
+  .drawing img {
+    width: 100%;
+  }
+  .drawing div {
+    margin: -4vw 0 0 auto;
+    max-width: 38rem;
+  }
+  .wide {
+    width: 100%;
+    margin-top: 3rem;
+    border-radius: 2.2rem;
+  }
+  .arena {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.6rem 2rem;
+    margin: 3rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .arena img,
+  .frames img {
+    border-radius: 1.4rem;
+  }
+  .arena p {
+    margin-top: 0.8rem;
+    font-size: 1.05rem;
+  }
+  article {
+    margin-top: 4.5rem;
+  }
+  article p {
+    margin-top: 0.6rem;
+  }
+  .frames {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.8rem;
+    margin-top: 1.5rem;
+  }
+  .figure {
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+    margin: 0;
+    font-size: clamp(4rem, 9vw, 8rem);
+    font-weight: 600;
+    line-height: 1;
+  }
+  .figure span {
+    color: #7d6a92;
+  }
+  .figure strong {
+    color: #f5f0ff;
+    font-weight: 600;
+  }
+  .figure svg {
+    width: 0.9em;
+    fill: none;
+    stroke: #c0003c;
+    stroke-width: 3;
+  }
+  .links {
+    margin-top: 2rem;
+  }
+  @media (max-width: 760px) {
+    section {
+      margin-top: 14vh;
+    }
+    .intro {
+      margin-top: 3vh;
+    }
+    .intro,
+    .side,
+    .speed,
+    .arena {
+      grid-template-columns: 1fr;
+    }
+    .frames {
+      grid-template-columns: 1fr;
+    }
+    .drawing div {
+      margin-top: 1.5rem;
+    }
+    .wide {
+      border-radius: 1.4rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drop {
+      animation: none;
+    }
+  }
+</style>
