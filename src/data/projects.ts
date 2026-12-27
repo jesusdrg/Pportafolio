@@ -148,6 +148,7 @@ export const projects: Project[] = [
     stack: ['TypeScript', 'Three.js', 'Python', 'Gemini Live', 'LangGraph'],
     image: '/images/projects/vrm-avatar/1.webp',
     shots: shots('vrm-avatar', 3),
+    github: 'https://github.com/jesusdrg/meyha',
     page: '/meyha/',
     featured: false,
     order: 7,
