@@ -1,0 +1,911 @@
+---
+import '@fontsource-variable/outfit'
+import { meyha } from '../data/meyha'
+import icons from '../data/meyha-icons.json'
+import lips from '../data/meyha-lips.json'
+import voice from '../data/meyha-voice.json'
+import { useTranslations } from '../i18n/utils'
+
+interface Props {
+  lang: 'en' | 'es'
+}
+
+const { lang } = Astro.props
+const t = useTranslations(lang)
+const text = meyha[lang]
+const home = lang === 'es' ? '/es/' : '/'
+const address = (code: string) => new URL(code === 'es' ? '/es/meyha/' : '/meyha/', Astro.site).href
+const media = '/images/projects/vrm-avatar/making'
+const title = `${text.title}, jesusdrg`
+
+/** Line icons, in a 24 by 24 box, for what has no brand. */
+const lines = {
+  mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3',
+  search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM20 20l-4.7-4.7',
+  board: 'M3 5h18v11H3zM7 9h6m-6 3h9M8 20l1-4m7 4-1-4',
+}
+const brands = icons as Record<string, string>
+const nodes = [
+  { id: 'you', line: lines.mic },
+  { id: 'browser', brand: brands['Three.js'] },
+  { id: 'server', brand: brands['FastAPI'] },
+  { id: 'gemini', brand: brands['Google Gemini'] },
+  { id: 'board', line: lines.board },
+  { id: 'researcher', brand: brands['LangGraph'] },
+  { id: 'web', line: lines.search },
+] as const
+
+// The curves of the lips, in a box of 900 by 120 for each one.
+const curve = (values: number[], top: number) => {
+  const x = (i: number) => ((i / (values.length - 1)) * 900).toFixed(1)
+  const y = (v: number) => (118 - (Math.min(v, top) / top) * 112).toFixed(1)
+  return `M0 118 L${values.map((v, i) => `${x(i)} ${y(v)}`).join(' L')} L900 118 Z`
+}
+
+const SPAN = 8
+const share = (seconds: number) => `${((Math.min(seconds, SPAN) / SPAN) * 100).toFixed(2)}%`
+const strips = [
+  [text.voice.before, voice.before],
+  [text.voice.after, voice.after],
+] as [string, [number, number, string][]][]
+
+const SECONDS = 40
+const at = (from: number, to: number) => `left:${(from / SECONDS) * 100}%;width:${((to - from) / SECONDS) * 100}%`
+const plan = [
+  [{ kind: 'talk', from: 2.1, to: 12.9, label: text.research.ack }, { kind: 'talk', from: 20.7, to: 39.7, label: text.research.answer }],
+  [{ kind: 'search', from: 4.9, to: 19.7, label: text.research.search }],
+  [{ kind: 'board', from: 19.7, to: 40, label: text.research.board }],
+]
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={text.summary} />
+    <meta name="theme-color" content="#050409" />
+    <link rel="canonical" href={address(lang)} />
+    <link rel="alternate" hreflang="en" href={address('en')} />
+    <link rel="alternate" hreflang="es" href={address('es')} />
+    <link rel="alternate" hreflang="x-default" href={address('en')} />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="jesusdrg" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={text.summary} />
+    <meta property="og:url" content={address(lang)} />
+    <meta property="og:image" content={new URL('/images/projects/vrm-avatar/1.webp', Astro.site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href={home}><img src="/liquid/mark.svg" alt="" width="1265" height="605" />jesusdrg</a>
+      <nav>
+        <a href={`${home}#projects`}>{text.back}</a>
+        <a href={lang === 'en' ? '/es/meyha/' : '/meyha/'} hreflang={lang === 'en' ? 'es' : 'en'} aria-label={t('nav.language')}>{lang === 'en' ? 'ES' : 'EN'}</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div class="lead">
+          <h1>{text.title}</h1>
+          <div>
+            <p>{text.summary}</p>
+            {text.language && <p class="quiet">{text.language}</p>}
+            <p class="quiet">Next.js, Three.js, Python, Gemini Live, LangGraph</p>
+          </div>
+        </div>
+        <div class="pane"><video data-loop poster="/videos/meyha-entrance.webp" width="1440" height="810" muted loop playsinline preload="metadata" aria-label={text.entranceLabel}><source src="/videos/meyha-entrance.mp4" type="video/mp4" /></video><i class="rim"></i></div>
+      </section>
+
+      <section>
+        <div class="words">
+          <h2>{text.demo.title}</h2>
+          <p>{text.demo.body}</p>
+        </div>
+        <div class="pane"><video poster="/videos/meyha-demo.webp" width="1440" height="810" controls playsinline preload="none" aria-label={text.demo.label}><source src="/videos/meyha-demo.mp4" type="video/mp4" /></video><i class="rim"></i></div>
+      </section>
+
+      <section>
+        <div class="words">
+          <h2>{text.map.title}</h2>
+          <p>{text.map.body}</p>
+        </div>
+        <div class="map">
+          {nodes.map((node) => (
+            <div class:list={['node', node.id]}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class:list={{ line: 'line' in node }}><path d={'line' in node ? node.line : node.brand} /></svg>
+              <strong>{text.map.nodes[node.id][0]}</strong>
+              <span>{text.map.nodes[node.id][1]}</span>
+            </div>
+          ))}
+          <div class="wire w1"><b class="go">{text.map.wires.up}</b><b class="come">{text.map.wires.down}</b></div>
+          <div class="wire w2"><b class="go">{text.map.wires.up}</b><b class="come">{text.map.wires.text}</b></div>
+          <div class="wire w3"><b class="go">{text.map.wires.up}</b><b class="come">{text.map.wires.down}</b></div>
+          <div class="wire tall w4"><b class="go">{text.map.wires.ask}</b><b class="come">{text.map.wires.report}</b></div>
+          <div class="wire w5"><b class="go"></b><b class="come"></b></div>
+          <div class="wire tall w6"><b class="come">{text.map.wires.report}</b></div>
+        </div>
+      </section>
+
+      <section class="lips">
+        <div class="pane"><video data-loop data-lips poster="/videos/meyha-lips.webp" width="640" height="640" muted loop playsinline preload="metadata" aria-label={text.lips.label}><source src="/videos/meyha-lips.mp4" type="video/mp4" /></video><i class="rim"></i></div>
+        <div>
+          <h2>{text.lips.title}</h2>
+          <p>{text.lips.body}</p>
+          <div class="curves" role="img" aria-label={text.lips.chartLabel}>
+            <p>{text.lips.voice}</p>
+            <svg viewBox="0 0 900 120" preserveAspectRatio="none" aria-hidden="true"><path class="violet" d={curve(lips.volume, 0.38)} /></svg>
+            <p>{text.lips.mouth}</p>
+            <svg viewBox="0 0 900 120" preserveAspectRatio="none" aria-hidden="true"><path class="amber" d={curve(lips.mouth, 0.83)} /></svg>
+            <i class="now"></i>
+          </div>
+          <button type="button" data-sound data-on={text.lips.sound[0]} data-off={text.lips.sound[1]}>{text.lips.sound[0]}</button>
+          <p class="quiet">{text.lips.note}</p>
+        </div>
+      </section>
+
+      <section>
+        <div class="split">
+          <div>
+            <p class="figure" aria-label={text.voice.label}><span>19</span><svg viewBox="0 0 60 24" aria-hidden="true"><path d="M2 12h54M46 3l10 9-10 9" /></svg><strong>1</strong></p>
+            <p class="quiet">{text.voice.caption}</p>
+          </div>
+          <div>
+            <h2>{text.voice.title}</h2>
+            <p>{text.voice.body}</p>
+          </div>
+        </div>
+        <figure class="strips">
+          <figcaption>{text.voice.chartLabel}</figcaption>
+          {strips.map(([name, parts]) => (
+            <div class="strip">
+              <span>{name}</span>
+              <div>{parts.map(([from, to, kind]) => <i class={kind} style={`left:${share(from)};width:calc(${share(to)} - ${share(from)})`} />)}</div>
+            </div>
+          ))}
+          <p class="key"><i class="cut"></i>{text.voice.cut}<i class="pause"></i>{text.voice.pause}</p>
+        </figure>
+      </section>
+
+      <section>
+        <div class="words">
+          <h2>{text.research.title}</h2>
+          <p>{text.research.body}</p>
+        </div>
+        <div class="plan" role="img" aria-label={text.research.chartLabel}>
+          {plan.map((parts, i) => (
+            <div class="row" aria-hidden="true">
+              <span>{text.research.rows[i]}</span>
+              <div>{parts.map(({ kind, from, to, label }) => <i class={kind} style={at(from, to)}><b>{label}</b></i>)}</div>
+            </div>
+          ))}
+          <div class="row scale" aria-hidden="true"><span></span><div>{[0, 10, 20, 30, 40].map((s) => <em style={`left:${(s / SECONDS) * 100}%`}>{s} s</em>)}</div></div>
+        </div>
+        <p>{text.research.sources}</p>
+      </section>
+
+      <section>
+        <div class="words">
+          <h2>{text.room.title}</h2>
+          <p>{text.room.body}</p>
+        </div>
+        <div class="pane"><video data-loop data-hours poster="/videos/meyha-hours.webp" width="1440" height="810" muted loop playsinline preload="metadata" aria-label={text.room.label}><source src="/videos/meyha-hours.mp4" type="video/mp4" /></video><i class="rim"></i></div>
+        <div class="hours">{text.room.hours.map((hour, i) => <button type="button" data-hour={i} aria-pressed={i === 0 ? 'true' : 'false'}>{hour}</button>)}</div>
+      </section>
+
+      <section>
+        <div class="words">
+          <h2>{text.gestures.title}</h2>
+          <p>{text.gestures.body}</p>
+        </div>
+        <ul class="gestures">
+          {text.gestures.list.map(([id, name, body]) => (
+            <li>
+              <div class="pane"><img src={`${media}/${id}.webp`} alt="" width="560" height="560" loading="lazy" /><i class="rim"></i></div>
+              <h3>{name}</h3>
+              <p>{body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="phones">
+        <div>
+          <h2>{text.phone.title}</h2>
+          <p>{text.phone.body}</p>
+        </div>
+        {[1, 2].map((n) => <div class="pane"><img src={`${media}/phone-${n}.webp`} alt={text.phone.labels[n - 1]} width="780" height="1560" loading="lazy" /><i class="rim"></i></div>)}
+      </section>
+
+      <section class="split">
+        <p class="figure" aria-label={text.speed.label}><span>49</span><svg viewBox="0 0 60 24" aria-hidden="true"><path d="M2 12h54M46 3l10 9-10 9" /></svg><strong>9</strong></p>
+        <div>
+          <h2>{text.speed.title}</h2>
+          <p>{text.speed.body}</p>
+          <p class="links"><a href={`${home}#projects`}>{text.back}</a><a href={`${home}#contact`}>{t('nav.contact')}</a></p>
+        </div>
+      </section>
+
+      <footer>
+        <h2>{text.credits.title}</h2>
+        <p>{text.credits.avatar}</p>
+        <p><a href="https://sketchfab.com/3d-models/anime-class-room-4faa1d57304d446995bc3a01af763239" target="_blank" rel="noopener noreferrer">{text.credits.room[0]}</a> {text.credits.room[1]} <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>{text.credits.room[2]}</p>
+      </footer>
+    </main>
+  </body>
+</html>
+
+<script>
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  // Loops only run while they are in sight, and never for those who asked for less motion.
+  const loops = [...document.querySelectorAll<HTMLVideoElement>('video[data-loop]')]
+  if (calm) loops.forEach((video) => (video.controls = true))
+  else {
+    const watch = new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target } of entries) {
+        const video = target as HTMLVideoElement
+        if (isIntersecting) video.play().catch(() => (video.controls = true))
+        else video.pause()
+      }
+    })
+    loops.forEach((video) => watch.observe(video))
+  }
+
+  /** Runs `step` on every frame while the video plays, and once more after a jump. */
+  const follow = (video: HTMLVideoElement, step: () => void) => {
+    const run = () => {
+      step()
+      if (!video.paused) requestAnimationFrame(run)
+    }
+    video.addEventListener('play', run)
+    video.addEventListener('seeked', step)
+  }
+
+  // The line over the curves marks the moment of the close-up.
+  const mouth = document.querySelector<HTMLVideoElement>('[data-lips]')!
+  const now = document.querySelector<HTMLElement>('.now')!
+  follow(mouth, () => (now.style.left = `${(Math.min(mouth.currentTime, 9) / 9) * 100}%`))
+  const sound = document.querySelector<HTMLButtonElement>('[data-sound]')!
+  sound.addEventListener('click', () => {
+    mouth.muted = !mouth.muted
+    if (!mouth.muted) {
+      mouth.currentTime = 0
+      void mouth.play()
+    }
+    sound.textContent = mouth.muted ? sound.dataset.on! : sound.dataset.off!
+  })
+
+  // Moments of the recording in which each light begins, and is fully there.
+  const starts = [0, 2.56, 5.87, 9.18]
+  const settled = [0.3, 4.6, 7.9, 11.2]
+  const RETURN = 12.8
+  const day = document.querySelector<HTMLVideoElement>('[data-hours]')!
+  const hours = [...document.querySelectorAll<HTMLButtonElement>('[data-hour]')]
+  follow(day, () => {
+    const time = day.currentTime
+    const current = time >= RETURN ? 0 : starts.findLastIndex((start) => time >= start)
+    hours.forEach((button, i) => button.setAttribute('aria-pressed', String(i === current)))
+  })
+  hours.forEach((button, i) => button.addEventListener('click', () => (day.currentTime = settled[i]!)))
+
+  // The light on the rim of the glass turns with the pointer.
+  const panes = [...document.querySelectorAll<HTMLElement>('.pane')]
+  if (!calm)
+    addEventListener('pointermove', ({ clientX, clientY }) => {
+      for (const pane of panes) {
+        const { left, top, width, height } = pane.getBoundingClientRect()
+        if (top > innerHeight || top + height < 0) continue
+        pane.style.setProperty('--turn', `${Math.atan2(clientY - top - height / 2, clientX - left - width / 2)}rad`)
+      }
+    })
+</script>
+
+<style>
+  :global(html) {
+    background: #050409;
+    color: #f5f0ff;
+    font-family: 'Outfit Variable', sans-serif;
+  }
+  :global(body) {
+    margin: 0;
+    background: radial-gradient(90vw 70rem at 70% 0, #210b26, transparent), linear-gradient(#0c0611, #050409);
+    overflow-x: clip;
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  header,
+  nav,
+  .links {
+    display: flex;
+    align-items: center;
+  }
+  header {
+    justify-content: space-between;
+    padding: 3.2vh 5vw;
+  }
+  nav,
+  .links {
+    gap: 1.9rem;
+  }
+  a {
+    color: #f5f0ff;
+    text-decoration: none;
+  }
+  nav a,
+  .links a,
+  footer a {
+    padding-bottom: 0.2rem;
+    border-bottom: 2px solid #c0003c;
+  }
+  a:focus-visible,
+  button:focus-visible,
+  video:focus-visible {
+    outline: 2px solid #a878ff;
+    outline-offset: 4px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .brand img {
+    width: 4.4rem;
+    height: auto;
+  }
+  main {
+    max-width: 82rem;
+    margin: 0 auto;
+    padding: 0 5vw 10vh;
+  }
+  section {
+    margin-top: 20vh;
+  }
+  .intro {
+    margin-top: 4vh;
+  }
+  .lead,
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 6vw;
+  }
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    font-weight: 600;
+  }
+  h1 {
+    font-size: clamp(4rem, 12vw, 10.5rem);
+  }
+  h2 {
+    font-size: clamp(2rem, 3.6vw, 3.2rem);
+  }
+  h3 {
+    font-size: 1.4rem;
+  }
+  p {
+    max-width: 62ch;
+    margin: 1.1rem 0 0;
+    color: #d6c9e4;
+    font-size: clamp(1.05rem, 1.25vw, 1.3rem);
+    line-height: 1.62;
+    text-wrap: pretty;
+  }
+  .quiet {
+    color: #a493b8;
+    font-size: 1.05rem;
+  }
+  img,
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  button {
+    min-height: 2.75rem;
+    padding: 0 1.3rem;
+    border: 2px solid #5a3f74;
+    border-radius: 99rem;
+    background: none;
+    color: #f5f0ff;
+    font: inherit;
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  button:hover {
+    border-color: #a878ff;
+  }
+
+  /* A sheet of the same liquid as the bubbles: the picture stays whole and only the edge bends the light. */
+  .pane {
+    --edge: 0.8rem;
+    position: relative;
+    margin-top: 3rem;
+    overflow: hidden;
+    border-radius: 2.2rem;
+    box-shadow: 0 2.5rem 6rem -2rem #7a1d8a66;
+  }
+  .rim,
+  .rim::before,
+  .rim::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .rim {
+    box-shadow:
+      inset 0 0 1.4rem 0.2rem #0c061199,
+      inset 0.9rem 0.6rem 1.1rem -0.8rem #a878ffcc,
+      inset -0.9rem -0.6rem 1.1rem -0.8rem #ff2a63cc;
+  }
+  .rim::before,
+  .rim::after {
+    content: '';
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  .rim::before {
+    padding: var(--edge);
+    backdrop-filter: blur(5px) saturate(1.8) brightness(1.35);
+    background: linear-gradient(135deg, #ffffff2e, transparent 30% 70%, #ffffff1f);
+  }
+  .rim::after {
+    padding: 2px;
+    background: conic-gradient(
+      from calc(var(--turn, -0.8rad) + 90deg),
+      #fff,
+      #a878ff 9%,
+      #6b2a9b 24%,
+      #9b1d6e 42%,
+      #ffb3c9 50%,
+      #ff2a63 58%,
+      #9b1d6e 76%,
+      #a878ff 92%,
+      #fff
+    );
+  }
+
+  /* The path of a question. */
+  .map {
+    display: grid;
+    grid-template-columns: 1fr 6.5rem 1.25fr 6.5rem 1.25fr 6.5rem 1.25fr;
+    grid-template-areas:
+      'you w1 browser w2 server w3 gemini'
+      '. . w6 . w4 . .'
+      '. . board . researcher w5 web';
+    margin-top: 3.5rem;
+  }
+  .node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem 1rem;
+    border-radius: 1.6rem;
+    background: #1a0d22;
+    text-align: center;
+  }
+  .node svg {
+    width: 2.6rem;
+    height: 2.6rem;
+    margin-bottom: 0.8rem;
+    fill: #a878ff;
+  }
+  .node svg.line {
+    fill: none;
+    stroke: #a878ff;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .node.gemini svg {
+    fill: #f6b75c;
+  }
+  .node.board svg {
+    stroke: #6fc3a4;
+  }
+  .node strong {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .node span {
+    margin-top: 0.35rem;
+    color: #bdaccd;
+    font-size: 0.98rem;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  .you { grid-area: you; justify-content: center; }
+  .browser { grid-area: browser; }
+  .server { grid-area: server; }
+  .gemini { grid-area: gemini; }
+  .board { grid-area: board; }
+  .researcher { grid-area: researcher; }
+  .web { grid-area: web; }
+  .w1 { grid-area: w1; }
+  .w2 { grid-area: w2; }
+  .w3 { grid-area: w3; }
+  .w4 { grid-area: w4; }
+  .w5 { grid-area: w5; }
+  .w6 { grid-area: w6; }
+  .wire {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.1rem;
+    padding: 0 0.6rem;
+  }
+  .wire b {
+    --tone: #a878ff;
+    position: relative;
+    padding-bottom: 0.5rem;
+    color: #bdaccd;
+    font-size: 0.86rem;
+    font-weight: 400;
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .wire b.come {
+    --tone: #f6b75c;
+  }
+  .wire b::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    border-radius: 3px;
+    background: repeating-linear-gradient(90deg, var(--tone) 0 9px, transparent 9px 18px);
+    animation: flow 0.9s linear infinite;
+  }
+  .wire b.come::after {
+    animation-direction: reverse;
+  }
+  @keyframes flow {
+    to {
+      background-position-x: 18px;
+    }
+  }
+  .wire.tall {
+    flex-direction: row;
+    height: 6.5rem;
+    padding: 0.5rem 0;
+  }
+  .wire.tall b {
+    display: flex;
+    align-items: center;
+    padding: 0 0 0 0.8rem;
+  }
+  .wire.tall b::after {
+    inset: 0 auto 0 0;
+    width: 3px;
+    height: auto;
+    background: repeating-linear-gradient(var(--tone) 0 9px, transparent 9px 18px);
+    animation-name: fall;
+  }
+  @keyframes fall {
+    to {
+      background-position-y: 18px;
+    }
+  }
+
+  .lips {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    align-items: center;
+    gap: 5vw;
+  }
+  .lips .pane {
+    margin: 0;
+  }
+  .curves {
+    position: relative;
+    margin: 1.8rem 0 1.4rem;
+  }
+  .curves p {
+    margin: 0.6rem 0 0.3rem;
+    font-size: 1rem;
+  }
+  .curves svg {
+    display: block;
+    width: 100%;
+    height: 5rem;
+  }
+  .violet {
+    fill: #a878ff;
+  }
+  .amber {
+    fill: #f6b75c;
+  }
+  .now {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 2px;
+    background: #fff;
+  }
+
+  .figure {
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+    margin: 0;
+    font-size: clamp(4rem, 9vw, 8rem);
+    font-weight: 600;
+    line-height: 1;
+  }
+  .figure span {
+    color: #7d6a92;
+  }
+  .figure strong {
+    color: #f5f0ff;
+    font-weight: 600;
+  }
+  .figure svg {
+    width: 0.9em;
+    fill: none;
+    stroke: #c0003c;
+    stroke-width: 3;
+  }
+  .strips {
+    margin: 3.5rem 0 0;
+  }
+  .strips figcaption {
+    color: #d6c9e4;
+    font-size: 1.05rem;
+  }
+  .strip,
+  .row {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    align-items: center;
+    margin-top: 0.9rem;
+    font-size: 1.05rem;
+  }
+  .strip div,
+  .row div {
+    position: relative;
+    height: 3.2rem;
+  }
+  .strip div {
+    overflow: hidden;
+    border-radius: 0.7rem;
+    background: #1a0d22;
+  }
+  .strip i,
+  .row i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+  }
+  .speech {
+    background: #6b4a96;
+  }
+  .cut {
+    min-width: 4px;
+    background: #ff2a63;
+  }
+  .pause {
+    background: #f6b75c8c;
+  }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    padding-left: 8.5rem;
+    font-size: 1rem;
+  }
+  .key i {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 0.25rem;
+  }
+  .key .pause {
+    margin-left: 1.2rem;
+  }
+
+  .plan {
+    margin: 3rem 0 2rem;
+  }
+  .row i {
+    display: flex;
+    align-items: center;
+    padding: 0 0.9rem;
+    overflow: hidden;
+    border-radius: 0.8rem;
+    color: #14091a;
+    font-style: normal;
+  }
+  .row b {
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .talk {
+    background: #f6b75c;
+  }
+  .search {
+    background: #a878ff;
+  }
+  .row i.board {
+    background: #6fc3a4;
+  }
+  .scale div {
+    height: 1.5rem;
+  }
+  .scale em {
+    position: absolute;
+    color: #a493b8;
+    font-size: 0.95rem;
+    font-style: normal;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+  .scale em:first-child {
+    transform: none;
+  }
+  .scale em:last-child {
+    transform: translateX(-100%);
+  }
+
+  .hours {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.7rem;
+    margin-top: 1.6rem;
+  }
+  .hours button[aria-pressed='true'] {
+    border-color: #f6b75c;
+    background: #f6b75c;
+    color: #14091a;
+  }
+
+  .gestures {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gestures .pane {
+    --edge: 0.55rem;
+    margin-bottom: 1.1rem;
+    border-radius: 1.6rem;
+  }
+  .gestures p {
+    margin-top: 0.4rem;
+    font-size: 1.05rem;
+    line-height: 1.45;
+  }
+
+  .phones {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    align-items: center;
+    gap: 3vw;
+  }
+  .phones .pane {
+    --edge: 0.55rem;
+    margin: 0;
+  }
+  .phones .pane:last-child {
+    margin-top: 5rem;
+  }
+
+  .links {
+    margin-top: 2rem;
+  }
+  footer {
+    margin-top: 16vh;
+  }
+  footer h2 {
+    font-size: 1.4rem;
+  }
+  footer p {
+    margin-top: 0.7rem;
+    font-size: 1.05rem;
+  }
+
+  @media (max-width: 900px) {
+    section {
+      margin-top: 14vh;
+    }
+    .intro {
+      margin-top: 2vh;
+    }
+    .lead,
+    .split,
+    .lips {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    .pane {
+      --edge: 0.5rem;
+      margin-top: 2rem;
+      border-radius: 1.4rem;
+    }
+    .gestures {
+      grid-template-columns: 1fr 1fr;
+    }
+    .gestures .pane {
+      margin-top: 1.5rem;
+    }
+    .phones {
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+    }
+    .phones div:first-child {
+      grid-column: 1 / -1;
+    }
+    .phones .pane:last-child {
+      margin-top: 2.5rem;
+    }
+    /* The path goes down the screen, and the research closes it. */
+    .map {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'you' 'w1' 'browser' 'w2' 'server' 'w3' 'gemini' 'w4' 'researcher' 'w5' 'web' 'w6' 'board';
+    }
+    .wire {
+      flex-direction: row;
+      gap: 1.6rem;
+      height: 4.5rem;
+      padding: 0.5rem 0;
+    }
+    .wire b {
+      display: flex;
+      align-items: center;
+      padding: 0 0 0 0.8rem;
+      font-size: 0.95rem;
+    }
+    .wire b::after {
+      inset: 0 auto 0 0;
+      width: 3px;
+      height: auto;
+      background: repeating-linear-gradient(var(--tone) 0 9px, transparent 9px 18px);
+      animation-name: fall;
+    }
+    .wire.tall {
+      height: 4.5rem;
+    }
+    /* Down here it does not come out of the browser, so it goes without a name. */
+    .w6 b {
+      font-size: 0;
+    }
+    .strip,
+    .row {
+      grid-template-columns: 1fr;
+      gap: 0.4rem;
+    }
+    .key {
+      padding: 0;
+    }
+    .row i {
+      padding: 0 0.5rem;
+    }
+    .row b {
+      font-size: 0.9rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wire b::after {
+      animation: none;
+    }
+  }
+</style>
