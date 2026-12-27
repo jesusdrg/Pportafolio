@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/outfit'
+import '../styles/glass.css'
 import { angel } from '../data/angel'
 import { useTranslations } from '../i18n/utils'
 
@@ -54,7 +55,7 @@ const title = `${text.title}, jesusdrg`
           <p>{text.summary}</p>
           <p class="stack">Unity, C#, Blender, Krita</p>
         </div>
-        <div class="drop"><video poster="/videos/angel-model.webp" width="730" height="790" muted loop playsinline preload="metadata" aria-label={text.modelLabel}><source src="/videos/angel-model.mp4" type="video/mp4" /></video></div>
+        <div class="pane"><video poster="/videos/angel-model.webp" width="730" height="790" muted loop playsinline preload="metadata" aria-label={text.modelLabel}><source src="/videos/angel-model.mp4" type="video/mp4" /></video><i class="rim"></i></div>
       </section>
 
       <section class="drawing">
@@ -80,7 +81,7 @@ const title = `${text.title}, jesusdrg`
           <h2>{text.prototype.title}</h2>
           <p>{text.prototype.body}</p>
         </div>
-        <video class="wide" poster="/videos/angel-game.webp" width="860" height="484" muted loop playsinline preload="metadata" aria-label={text.prototypeLabel}><source src="/videos/angel-game.mp4" type="video/mp4" /></video>
+        <div class="pane"><video poster="/videos/angel-game.webp" width="860" height="484" muted loop playsinline preload="metadata" aria-label={text.prototypeLabel}><source src="/videos/angel-game.mp4" type="video/mp4" /></video><i class="rim"></i></div>
       </section>
 
       <section>
@@ -124,6 +125,8 @@ const title = `${text.title}, jesusdrg`
 </html>
 
 <script>
+  import { turnRims } from '../liquid/rim'
+
   // Videos only run while they are in sight, and never for those who asked for less motion.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const watch = new IntersectionObserver((entries) => {
@@ -134,6 +137,7 @@ const title = `${text.title}, jesusdrg`
       }
     })
     document.querySelectorAll('video').forEach((video) => watch.observe(video))
+    turnRims()
   } else document.querySelectorAll('video').forEach((video) => (video.controls = true))
 
   // The eye looks at the pointer.
@@ -277,7 +281,6 @@ const title = `${text.title}, jesusdrg`
       inset 1.6rem 1.1rem 1.8rem -1.2rem #a878ff,
       inset -1.7rem -1.2rem 2rem -1.2rem #ff2a63;
   }
-  .drop video,
   .drop img {
     position: absolute;
     width: 100%;
@@ -304,10 +307,11 @@ const title = `${text.title}, jesusdrg`
     margin: -4vw 0 0 auto;
     max-width: 38rem;
   }
-  .wide {
+  .pane video {
     width: 100%;
-    margin-top: 3rem;
-    border-radius: 2.2rem;
+  }
+  .intro .pane {
+    margin: 0;
   }
   .arena {
     display: grid;
@@ -380,9 +384,6 @@ const title = `${text.title}, jesusdrg`
     }
     .drawing div {
       margin-top: 1.5rem;
-    }
-    .wide {
-      border-radius: 1.4rem;
     }
   }
   @media (prefers-reduced-motion: reduce) {

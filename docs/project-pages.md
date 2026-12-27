@@ -26,8 +26,8 @@ In this order. Leave out a section when there is nothing true to say in it.
 
 - **Always whole and rectangular.** Never cropped into a circle or a bubble: the picture is what people
   came to see.
-- **The glass goes only on the edge.** Use `.pane` with `<i class="rim"></i>`, from `MeyhaPage.astro`.
-  The rim bends the light of the outer few pixels and must not cover anything that matters.
+- **The glass goes only on the edge.** Import `src/styles/glass.css`, wrap the video in
+  `<div class="pane">…<i class="rim"></i></div>` and call `turnRims()` from `src/liquid/rim.ts`. The rim bends the light of the outer few pixels and must not cover anything that matters.
 - **Two kinds, never mixed:**
 
   | | Loop | Demo |
