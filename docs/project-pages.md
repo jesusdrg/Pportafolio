@@ -83,10 +83,19 @@ ffmpeg -i take.webm -vf "fps=30,scale=1440:-2" -c:v libx264 -preset medium -crf 
 ## Writing
 
 - In Spanish and English, with the texts in `src/data/<project>.ts`.
-- First person, plain and concrete. Titles say the result ("A voice that does not break"), not the
-  technology ("Audio buffering").
+- First person, plain and concrete.
+- Titles are short and natural names of one to five words ("La idea", "Cómo funciona", "Rendimiento"),
+  not slogans or sentences, and the same kind of section has the same title on every page.
 - Explain the problem before the solution, and name a tool only when it helps to understand.
 - No praise for the project and nothing that cannot be shown.
+- **Prose, not telegrams.** Join related ideas with connectors, commas and subordinate clauses instead of
+  cutting them into short sentences. A paragraph has two or three developed sentences (about 45 to 90
+  words), and never a row of sentences of fewer than ten words.
+- Captions and labels are phrases, without a full stop. A full stop closes a complete idea.
+- Each page speaks from its own date: it does not name projects or knowledge that came later, and
+  neither the text nor the demo data mention dates or updates. The date goes only at the foot.
+- **Review the grammar of every text, in both languages, before finishing**: read it aloud, check agreement,
+  accents and punctuation, and rewrite whatever sounds clipped.
 
 ## Adding one
 
@@ -100,6 +109,7 @@ ffmpeg -i take.webm -vf "fps=30,scale=1440:-2" -c:v libx264 -preset medium -crf 
 
 - [ ] `bun run build` passes and the browser console is clean.
 - [ ] Seen at 1440 and at 390 wide, in both languages, with no sideways scrolling.
+- [ ] Every text was reviewed for grammar and none of its paragraphs is a row of short sentences.
 - [ ] Every video plays, the demo has sound and every button does what it says.
 - [ ] Works with the keyboard and with reduced motion.
 - [ ] Licences allow showing everything that appears, and the credits are there.

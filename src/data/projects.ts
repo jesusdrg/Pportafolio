@@ -16,6 +16,9 @@ export interface Project {
   live?: string
   /** A page of its own in this site, without the language. */
   page?: string
+  /** Months, from the history of its repository: the version it became known by, or the last work on it while it is not finished. */
+  published?: string
+  updated?: string
   featured: boolean
   order: number
 }
@@ -32,8 +35,8 @@ export const projects: Project[] = [
       es: 'Casos de negocio para el aula, revisados con IA.',
     },
     longDesc: {
-      en: 'Edu-Activa is a platform for business schools, created with a professor from Tec de Monterrey, where students read a case based on real situations in Latin America, defend a decision in writing and receive immediate feedback on their reasoning, following the rubric of their teacher. This way, teachers spend less time marking and can follow the progress of each group. It also offers business simulators and a public catalogue of 50 cases, on subjects that range from finance to family businesses. I was in charge of most of its development.',
-      es: 'Edu-Activa es una plataforma para escuelas de negocios, creada junto a un profesor del Tec de Monterrey, en la que el alumno lee un caso basado en situaciones reales de Latinoamérica, defiende por escrito una decisión y recibe retroalimentación inmediata sobre su razonamiento, según la rúbrica de su profesor. Así, el docente dedica menos tiempo a calificar y puede seguir el avance de cada grupo. También ofrece simuladores de negocios y un catálogo público de 50 casos, con temas que van de las finanzas a las empresas familiares. Me encargué de la mayor parte de su desarrollo.',
+      en: 'Edu-Activa is a platform for business schools, created with a professor from Tec de Monterrey, where students read a case based on real situations in Latin America, defend a decision in writing and receive immediate feedback on their reasoning, following the rubric of their teacher, who in turn spends less time marking and can follow the progress of each group. It also offers business simulators and a public catalogue of 50 cases, on subjects that range from finance to family businesses, and I was in charge of most of its development.',
+      es: 'Edu-Activa es una plataforma para escuelas de negocios, creada junto a un profesor del Tec de Monterrey, en la que el alumno lee un caso basado en situaciones reales de Latinoamérica, defiende por escrito una decisión y recibe retroalimentación inmediata sobre su razonamiento, según la rúbrica de su profesor, que a su vez dedica menos tiempo a calificar y puede seguir el avance de cada grupo. También ofrece simuladores de negocios y un catálogo público de 50 casos, con temas que van de las finanzas a las empresas familiares, y yo me encargué de la mayor parte de su desarrollo.',
     },
     stack: ['Python', 'LangGraph', 'React', 'PostgreSQL', 'Docker'],
     image: '/images/projects/edu-activa/1.webp',
@@ -69,14 +72,15 @@ export const projects: Project[] = [
       es: 'Un combate contra un jefe en Unity, nacido de un dibujo.',
     },
     longDesc: {
-      en: 'The angel of this page is the boss of a video game I am developing in Unity, where you face it with three attacks to dodge: a beam that follows you, a dive that raises a shock wave and a volley from the eyes that open across its wings. One of my goals is for it to run well on modest computers, and today it keeps 60 frames per second on integrated graphics.',
-      es: 'El ángel de esta página es el jefe de un videojuego que estoy desarrollando en Unity, en el que hay que esquivar sus tres ataques: un rayo que te sigue, una caída que levanta una onda y una ráfaga que sale de los ojos que se abren en sus alas. Una de mis metas es que funcione bien en computadoras modestas, y hoy se mantiene en 60 cuadros por segundo con una gráfica integrada.',
+      en: 'The angel of this page is the boss of a video game I am developing in Unity, where you face it with three attacks to dodge: a beam that follows you, a dive that raises a shock wave and a volley from the eyes that open across its wings. One of my goals is for it to run well on modest computers, which is why I went over the arena until it rose from 28 to 77 frames per second on integrated graphics.',
+      es: 'El ángel de esta página es el jefe de un videojuego que estoy desarrollando en Unity, en el que hay que esquivar sus tres ataques: un rayo que te sigue, una caída que levanta una onda y una ráfaga que sale de los ojos que se abren en sus alas. Una de mis metas es que funcione bien en computadoras modestas, y por eso trabajé en la arena hasta que pasó de 28 a 77 cuadros por segundo con una gráfica integrada.',
     },
     stack: ['Unity', 'C#', 'Blender', 'Krita'],
     image: '/images/projects/angel-game/1.webp',
     shots: shots('angel-game', 4),
     wip: true,
     page: '/angel/',
+    updated: '2026-12',
     featured: true,
     order: 3,
   },
@@ -109,9 +113,11 @@ export const projects: Project[] = [
       en: 'SQL Agent lets you ask a database questions in plain language, and it answers with the query, the data and the chart that explains it best, on a dashboard that changes as the conversation goes on.',
       es: 'SQL Agent permite hacerle preguntas a una base de datos en lenguaje natural, y responde con la consulta, los datos y la gráfica que mejor los explica, dentro de un tablero que cambia conforme avanza la conversación.',
     },
-    stack: ['TypeScript', 'LangGraph', 'SQL'],
+    stack: ['JavaScript', 'Bun', 'LangGraph', 'MySQL'],
     image: '/images/projects/sql-agent/1.webp',
-    shots: shots('sql-agent', 1),
+    shots: shots('sql-agent', 3),
+    page: '/sql-agent/',
+    published: '2025-03',
     github: 'https://github.com/jesusdrg/BaseDatosChat',
     featured: false,
     order: 5,
@@ -124,12 +130,14 @@ export const projects: Project[] = [
       es: 'Un primer paso hacia la ayuda profesional.',
     },
     longDesc: {
-      en: 'Serenity is a first step for people going through anxiety or depression, since it listens to them, guides them and points them to professionals and institutions nearby. It does not try to replace a psychologist, but to make reaching one easier.',
-      es: 'Serenity es un primer paso para quienes atraviesan ansiedad o depresión, porque los escucha, los orienta y les muestra profesionales e instituciones cercanas. No busca reemplazar a un psicólogo, sino hacer más fácil llegar a uno.',
+      en: 'Serenity is a first step for people going through anxiety or depression, since it listens to them, guides them and points them to professionals and institutions nearby. It is the thesis project of a colleague, whom I helped with the development.',
+      es: 'Serenity es un primer paso para quienes atraviesan ansiedad o depresión, porque los escucha, los orienta y les muestra profesionales e instituciones cercanas. Es el proyecto de tesis de una compañera, a quien ayudé con el desarrollo.',
     },
-    stack: ['Python', 'LangGraph'],
+    stack: ['Next.js', 'LangGraph', 'MySQL'],
     image: '/images/projects/serenity/1.webp',
-    shots: shots('serenity', 1),
+    shots: shots('serenity', 4),
+    page: '/serenity/',
+    published: '2025-05',
     github: 'https://github.com/jesusdrg/__SERENITY__',
     featured: false,
     order: 6,
@@ -150,6 +158,7 @@ export const projects: Project[] = [
     shots: shots('vrm-avatar', 3),
     github: 'https://github.com/jesusdrg/meyha',
     page: '/meyha/',
+    published: '2026-07',
     featured: false,
     order: 7,
   },

@@ -1,0 +1,380 @@
+---
+import answers from '../data/sql-agent-answers.json'
+import { sqlAgent } from '../data/sql-agent'
+import Clip from './Clip.astro'
+import ProjectPage from './ProjectPage.astro'
+import Steps from './Steps.astro'
+
+interface Props {
+  lang: 'en' | 'es'
+}
+
+const { lang } = Astro.props
+const text = sqlAgent[lang]
+const media = '/images/projects/sql-agent/making'
+const number = new Intl.NumberFormat('es-MX')
+
+/** The tables of the demo, in the order in which their keys link them. */
+const tables: [string, string[]][] = [
+  ['categorias', ['id', 'nombre']],
+  ['productos', ['id', 'nombre', 'categoria_id', 'precio']],
+  ['lineas_pedido', ['id', 'pedido_id', 'producto_id', 'cantidad', 'precio_unitario']],
+  ['pedidos', ['id', 'cliente_id', 'fecha', 'estado', 'total']],
+  ['clientes', ['id', 'nombre', 'region', 'ciudad', 'fecha_alta']],
+]
+
+type Row = [string, number]
+const line = (rows: Row[]) => {
+  const top = Math.max(...rows.map(([, v]) => v))
+  return rows.map(([, v], i) => [(i / (rows.length - 1)) * 580 + 10, 230 - (v / top) * 200] as const)
+}
+const tones = ['#a878ff', '#ff2a63', '#f6b75c', '#6fc3a4', '#7d6a92']
+const arcs = (rows: Row[]) => {
+  const total = rows.reduce((sum, [, v]) => sum + v, 0)
+  let from = 0
+  return rows.map(([name, v], i) => {
+    const part = { name, v, size: (v / total) * 100, from, tone: tones[i]! }
+    from += part.size
+    return part
+  })
+}
+---
+
+<ProjectPage lang={lang} slug="sql-agent" text={text} image="/images/projects/sql-agent/1.webp">
+  <section class="split">
+    <div>
+      <h2>{text.origin.title}</h2>
+      <p>{text.origin.body}</p>
+    </div>
+    <figure>
+      <div class="pane"><img src={`${media}/first.webp`} alt={text.origin.label} width="1345" height="583" loading="lazy" /><i class="rim"></i></div>
+      <figcaption class="quiet">{text.origin.caption}</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>{text.demo.title}</h2>
+    <p>{text.demo.body}</p>
+    <Clip name="sql-agent-demo" label={text.demo.label} demo />
+  </section>
+
+  <section>
+    <h2>{text.steps.title}</h2>
+    <p>{text.steps.body}</p>
+    <Steps list={text.steps.list} />
+  </section>
+
+  <section>
+    <h2>{text.map.title}</h2>
+    <p>{text.map.body}</p>
+    <ol class="tables" aria-label={text.map.label}>
+      {tables.map(([name, columns]) => (
+        <li><strong>{name}</strong>{columns.map((column) => <span class:list={{ key: column.endsWith('_id') }}>{column}</span>)}</li>
+      ))}
+    </ol>
+    <p class="quiet">{text.map.note}</p>
+  </section>
+
+  <section>
+    <h2>{text.answers.title}</h2>
+    <p>{text.answers.body}</p>
+    <div class="ask">{answers.map(({ question }, i) => <button type="button" data-ask={i} aria-pressed={i === 0 ? 'true' : 'false'}>{question}</button>)}</div>
+    {answers.map(({ question, sql, kind, data }, i) => {
+      const rows = data as Row[]
+      return (
+        <div class="answer" data-answer={i}>
+          <pre tabindex="0"><code>{sql}</code></pre>
+          <div role="img" aria-label={`${question}: ${rows.map(([name, v]) => `${name}, ${number.format(v)}`).join('; ')}`}>
+            {kind === 'linea' && (
+              <svg viewBox="0 0 600 270">
+                <polyline points={line(rows).map((p) => p.join(',')).join(' ')} />
+                {line(rows).map(([x, y]) => <circle cx={x} cy={y} r="4.5" />)}
+                <text x="10" y="262">{rows[0]![0]}</text>
+                <text x="590" y="262" text-anchor="end">{rows.at(-1)![0]}</text>
+                <text x="558" y="22" text-anchor="end">{number.format(Math.max(...rows.map(([, v]) => v)))}</text>
+              </svg>
+            )}
+            {kind === 'barra' && (
+              <div class="bars">{rows.map(([name, v]) => <p><span>{name}</span><i style={`width:${(v / rows[0]![1]) * 100}%`}></i><b>{number.format(v)}</b></p>)}</div>
+            )}
+            {kind === 'dona' && (
+              <div class="donut">
+                <svg viewBox="0 0 42 42">{arcs(rows).map(({ size, from, tone }) => <circle cx="21" cy="21" r="15.9155" stroke={tone} stroke-dasharray={`${size - 0.8} ${100.8 - size}`} stroke-dashoffset={25 - from} />)}</svg>
+                <ul>{arcs(rows).map(({ name, v, tone }) => <li><i style={`background:${tone}`}></i>{name}<b>{v}</b></li>)}</ul>
+              </div>
+            )}
+          </div>
+        </div>
+      )
+    })}
+  </section>
+
+  <section class="split">
+    <div>
+      <h2>{text.refusal.title}</h2>
+      <p>{text.refusal.body}</p>
+    </div>
+    <div class="pane"><img src={`${media}/refusal.webp`} alt={text.refusal.label} width="646" height="400" loading="lazy" /><i class="rim"></i></div>
+  </section>
+
+  <section class="near">
+    <h3>{text.guard.title}</h3>
+    <ul class="guard">
+      {text.guard.list.map(([passes, query, reason]) => (
+        <li class={passes ? 'yes' : 'no'}><b>{text.guard.verdict[passes ? 0 : 1]}</b><code>{query}</code><span>{reason}</span></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="pair">
+    {[text.charts, text.graph].map((part) => <div><h2>{part.title}</h2><p>{part.body}</p></div>)}
+  </section>
+
+  <section class="phones">
+    <div>
+      <h2>{text.phone.title}</h2>
+      <p>{text.phone.body}</p>
+    </div>
+    {[1, 2].map((n) => <div class="pane"><img src={`${media}/phone-${n}.webp`} alt={text.phone.labels[n - 1]!} width="780" height="1688" loading="lazy" /><i class="rim"></i></div>)}
+  </section>
+
+  <section>
+    <h2>{text.limits.title}</h2>
+    <p>{text.limits.body}</p>
+  </section>
+</ProjectPage>
+
+<script>
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-ask]')]
+  const answers = [...document.querySelectorAll<HTMLElement>('[data-answer]')]
+  const show = (index: number) => {
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)))
+    answers.forEach((answer, i) => (answer.hidden = i !== index))
+  }
+  buttons.forEach((button, i) => button.addEventListener('click', () => show(i)))
+  show(0)
+</script>
+
+<style>
+  figure {
+    margin: 0;
+  }
+  figcaption {
+    margin-top: 1rem;
+  }
+  code,
+  pre,
+  .tables {
+    font-family: ui-monospace, 'JetBrains Mono', Menlo, monospace;
+  }
+  .tables {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    align-items: start;
+    gap: 2.6rem;
+    margin: 3rem 0 1.4rem;
+    padding: 0;
+    list-style: none;
+  }
+  .tables li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    border-radius: 1.2rem;
+    padding: 1.2rem 1.1rem;
+    background: #1a0d22;
+    color: #bdaccd;
+    font-size: 0.9rem;
+  }
+  .tables li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 1.9rem;
+    left: 100%;
+    width: 2.6rem;
+    height: 2px;
+    background: #c0003c;
+  }
+  .tables strong {
+    margin-bottom: 0.4rem;
+    color: #f5f0ff;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .tables .key {
+    color: #ff7a9c;
+  }
+  .ask {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 2.2rem;
+  }
+  .ask button[aria-pressed='true'] {
+    background: #a878ff;
+    box-shadow: none;
+    color: #14091a;
+  }
+  .answer {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    align-items: center;
+    gap: 3vw;
+    min-height: 21rem;
+    margin-top: 2rem;
+  }
+  .answer[hidden] {
+    display: none;
+  }
+  pre {
+    margin: 0;
+    border-radius: 1.2rem;
+    padding: 1.6rem;
+    overflow-x: auto;
+    background: #1a0d22;
+    color: #d6c9e4;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+  }
+  .answer svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  polyline {
+    fill: none;
+    stroke: #a878ff;
+    stroke-width: 3;
+  }
+  .answer > div > svg circle {
+    fill: #ff2a63;
+  }
+  text {
+    fill: #bdaccd;
+    font-size: 15px;
+  }
+  .bars p {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr 5.5rem;
+    align-items: center;
+    gap: 0.9rem;
+    margin: 0.7rem 0;
+    font-size: 1.05rem;
+  }
+  .bars i {
+    height: 1.7rem;
+    border-radius: 0.5rem;
+    background: linear-gradient(90deg, #6b2a9b, #a878ff);
+  }
+  .bars b,
+  .donut b {
+    color: #f5f0ff;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .donut {
+    display: flex;
+    align-items: center;
+    gap: 2.4rem;
+  }
+  .donut svg {
+    flex: 0 1 16rem;
+    min-width: 0;
+  }
+  .donut circle {
+    fill: none;
+    stroke-width: 6.5;
+  }
+  .donut ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .donut li {
+    display: grid;
+    grid-template-columns: 1rem 1fr auto;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 0.55rem 0;
+    color: #d6c9e4;
+    font-size: 1.05rem;
+  }
+  .donut i {
+    height: 1rem;
+    border-radius: 0.25rem;
+  }
+  .near {
+    margin-top: 4rem;
+  }
+  .guard {
+    margin: 1.4rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .guard li {
+    display: grid;
+    grid-template-columns: 6rem 1.2fr 1fr;
+    align-items: baseline;
+    gap: 1.4rem;
+    border-top: 1px solid #3a2447;
+    padding: 0.95rem 0;
+  }
+  .guard code {
+    overflow-wrap: anywhere;
+    color: #f5f0ff;
+    font-size: 0.95rem;
+  }
+  .guard span {
+    color: #bdaccd;
+    line-height: 1.45;
+  }
+  .guard b {
+    font-weight: 600;
+  }
+  .yes b {
+    color: #6fc3a4;
+  }
+  .no b {
+    color: #ff5a80;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6vw;
+  }
+  @media (max-width: 900px) {
+    .tables {
+      grid-auto-flow: row;
+      gap: 1.8rem;
+    }
+    .tables li:not(:last-child)::after {
+      top: 100%;
+      left: 1.8rem;
+      width: 2px;
+      height: 1.8rem;
+    }
+    .answer,
+    .pair {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    .pair {
+      gap: 12vh;
+    }
+    .donut {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .donut svg {
+      flex-basis: auto;
+      max-width: 14rem;
+    }
+    .guard li {
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+    }
+  }
+</style>

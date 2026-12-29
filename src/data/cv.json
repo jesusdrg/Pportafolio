@@ -5,18 +5,18 @@
     "profile": "I build web and mobile apps, systems that are in production today and, lately, video games. I enjoy following a product all the way, from the idea and the interface to the server and its deployment, and I have worked with academic and business clients as well as international teams.",
     "groups": [
       {
-        "title": "Work in production",
+        "title": "Projects in production",
         "items": [
           {
             "name": "Edu-Activa",
             "link": "edu-activa.com",
-            "body": "Platform for business schools, created with a professor from Tec de Monterrey, where students solve cases in writing and receive immediate feedback that follows the rubric of their teacher. I was in charge of most of its development.",
+            "body": "Platform for business schools, created with a professor from Tec de Monterrey, where students solve cases in writing and receive immediate feedback that follows the rubric of their teacher, and for which I was in charge of most of the development.",
             "stack": "Python, LangGraph, React, PostgreSQL, Docker"
           },
           {
             "name": "PAIA",
             "link": "paiamx.com",
-            "body": "Personal assistant that remembers people, notes and calendar, available on the web, WhatsApp and Telegram. It began in collaboration with Clemson University, and I took part in most of its development.",
+            "body": "Personal assistant that remembers people, notes and calendar, available on the web, WhatsApp and Telegram, which began in collaboration with Clemson University, and I took part in most of its development.",
             "stack": null
           },
           {
@@ -33,7 +33,7 @@
           {
             "name": "The Angel, video game in development",
             "link": "jesusdrg.com/angel",
-            "body": "Boss fight in Unity, for which I drew the enemy. I took the arena from 28 to 77 frames per second on integrated graphics.",
+            "body": "Boss fight in Unity for which I drew the enemy and took the arena from 28 to 77 frames per second on integrated graphics.",
             "stack": "Unity, C#, Blender, Krita"
           },
           {
@@ -46,7 +46,7 @@
             "name": "SQL Agent",
             "link": "github.com/jesusdrg/BaseDatosChat",
             "body": "Dashboard that answers questions asked in plain language with the query, the data and a chart.",
-            "stack": "TypeScript, LangGraph, SQL"
+            "stack": "JavaScript, Bun, LangGraph, MySQL"
           }
         ]
       }
@@ -99,18 +99,18 @@
     "profile": "Desarrollo aplicaciones web y móviles, sistemas que hoy están en producción y, últimamente, videojuegos. Disfruto acompañar un producto en todo su recorrido, desde la idea y la interfaz hasta el servidor y su despliegue, y he trabajado con clientes académicos y de negocios, así como con equipos internacionales.",
     "groups": [
       {
-        "title": "Trabajo en producción",
+        "title": "Proyectos en producción",
         "items": [
           {
             "name": "Edu-Activa",
             "link": "edu-activa.com",
-            "body": "Plataforma para escuelas de negocios, creada junto a un profesor del Tec de Monterrey, en la que el alumno resuelve casos por escrito y recibe retroalimentación inmediata según la rúbrica de su profesor. Me encargué de la mayor parte de su desarrollo.",
+            "body": "Plataforma para escuelas de negocios, creada junto a un profesor del Tec de Monterrey, en la que el alumno resuelve casos por escrito y recibe retroalimentación inmediata según la rúbrica de su profesor, y de cuyo desarrollo me encargué en su mayor parte.",
             "stack": "Python, LangGraph, React, PostgreSQL, Docker"
           },
           {
             "name": "PAIA",
             "link": "paiamx.com",
-            "body": "Asistente personal que recuerda personas, notas y agenda, disponible en la web, WhatsApp y Telegram. Empezó en colaboración con la Universidad de Clemson, y participé en la mayor parte de su desarrollo.",
+            "body": "Asistente personal que recuerda personas, notas y agenda, disponible en la web, WhatsApp y Telegram, que empezó en colaboración con la Universidad de Clemson, y participé en la mayor parte de su desarrollo.",
             "stack": null
           },
           {
@@ -127,7 +127,7 @@
           {
             "name": "El Ángel, videojuego en desarrollo",
             "link": "jesusdrg.com/es/angel",
-            "body": "Combate contra un jefe en Unity, para el que dibujé al enemigo. Llevé la arena de 28 a 77 cuadros por segundo en una gráfica integrada.",
+            "body": "Combate contra un jefe en Unity para el que dibujé al enemigo y llevé la arena de 28 a 77 cuadros por segundo en una gráfica integrada.",
             "stack": "Unity, C#, Blender, Krita"
           },
           {
@@ -140,7 +140,7 @@
             "name": "SQL Agent",
             "link": "github.com/jesusdrg/BaseDatosChat",
             "body": "Tablero que responde preguntas hechas en lenguaje natural con la consulta, los datos y una gráfica.",
-            "stack": "TypeScript, LangGraph, SQL"
+            "stack": "JavaScript, Bun, LangGraph, MySQL"
           }
         ]
       }

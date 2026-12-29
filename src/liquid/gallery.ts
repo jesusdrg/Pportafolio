@@ -11,7 +11,7 @@ export const PICTURES = PROJECTS
 const SPARE = [7, 8] as const
 
 /** What each picture needs to sit well in a circle: its centre of interest, and whether it is a white page. */
-const CROPS: [focus: number, page: number][] = [[0.42, 0], [0.33, 0], [0.5, 0], [0.55, 1], [0.44, 1], [0.5, 1], [0.5, 0]]
+const CROPS: [focus: number, page: number][] = [[0.42, 0], [0.33, 0], [0.5, 0], [0.55, 1], [0.6, 1], [0.5, 1], [0.5, 0]]
 
 const WIDE: [x: number, y: number, radius: number][] = [
   [-0.5, 0.36, 0.35],

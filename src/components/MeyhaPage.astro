@@ -6,6 +6,7 @@ import icons from '../data/meyha-icons.json'
 import lips from '../data/meyha-lips.json'
 import voice from '../data/meyha-voice.json'
 import { useTranslations } from '../i18n/utils'
+import ProjectDate from './ProjectDate.astro'
 
 interface Props {
   lang: 'en' | 'es'
@@ -235,6 +236,7 @@ const plan = [
         <p>{text.credits.avatar}</p>
         <p><a href="https://sketchfab.com/3d-models/anime-class-room-4faa1d57304d446995bc3a01af763239" target="_blank" rel="noopener noreferrer">{text.credits.room[0]}</a> {text.credits.room[1]} <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>{text.credits.room[2]}</p>
       </footer>
+      <ProjectDate id="vrm-avatar" lang={lang} />
     </main>
   </body>
 </html>

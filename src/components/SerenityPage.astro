@@ -1,0 +1,212 @@
+---
+import { serenity } from '../data/serenity'
+import Clip from './Clip.astro'
+import ProjectPage from './ProjectPage.astro'
+import Steps from './Steps.astro'
+
+interface Props {
+  lang: 'en' | 'es'
+}
+
+const { lang } = Astro.props
+const text = serenity[lang]
+const shots = '/images/projects/serenity'
+
+// Seconds since the student stops speaking, measured in the demo.
+const SECONDS = 44
+const spans: [number, number][] = [[0, 4.5], [4.5, 9.1], [9.1, 24.1], [24.1, 43.4]]
+const share = (seconds: number) => `${(seconds / SECONDS) * 100}%`
+---
+
+<ProjectPage lang={lang} slug="serenity" text={text} image="/images/projects/serenity/1.webp">
+  <section class="split">
+    <div>
+      <h2>{text.origin.title}</h2>
+      <p>{text.origin.body}</p>
+    </div>
+    <div class="pane"><img src={`${shots}/1.webp`} alt={text.origin.label} width="1600" height="900" loading="lazy" /><i class="rim"></i></div>
+  </section>
+
+  <section>
+    <h2>{text.steps.title}</h2>
+    <p>{text.steps.body}</p>
+    <Steps list={text.steps.list} />
+  </section>
+
+  <section>
+    <h2>{text.demo.title}</h2>
+    <p>{text.demo.body}</p>
+    <Clip name="serenity-demo" label={text.demo.label} demo />
+    <h3 class="chart">{text.demo.chartTitle}</h3>
+    <div class="times" role="img" aria-label={text.demo.chartLabel}>
+      {spans.map(([from, to], i) => (
+        <div aria-hidden="true"><span>{text.demo.rows[i]}</span><p><i class={i === 3 ? 'voice' : i === 2 ? 'slow' : ''} style={`left:${share(from)};width:${share(to - from)}`}></i><b style={`left:${share(to)}`} class:list={{ inside: i === 3 }}>{Math.round((to - from) * 10) / 10} s</b></p></div>
+      ))}
+    </div>
+    <p>{text.demo.lesson}</p>
+  </section>
+
+  <section>
+    <div class="split">
+      <div>
+        <h2>{text.test.title}</h2>
+        <p>{text.test.body}</p>
+      </div>
+      <Clip name="serenity-test" label={text.test.label} />
+    </div>
+    <ul class="parts">
+      {text.test.parts.map(([count, name, body]) => <li><strong>{count}</strong><h3>{name}</h3><p>{body}</p></li>)}
+    </ul>
+    <h3 class="chart">{text.test.scale}</h3>
+    <div class="scale" role="img" aria-label={text.test.scale}>
+      {text.test.levels.map((level) => <span>{level}</span>)}
+      <i style={`left:${(11 / 24) * 100}%`}></i>
+    </div>
+  </section>
+
+  <section>
+    <h2>{text.tone.title}</h2>
+    <p>{text.tone.body}</p>
+    <dl>{text.tone.list.map(([when, what]) => <div><dt>{when}</dt><dd>{what}</dd></div>)}</dl>
+  </section>
+
+  <section class="split">
+    <div>
+      <h2>{text.screens.title}</h2>
+      <p>{text.screens.body}</p>
+    </div>
+    <div class="pane"><img src={`${shots}/4.webp`} alt={text.screens.label} width="1600" height="900" loading="lazy" /><i class="rim"></i></div>
+  </section>
+
+  <section>
+    <h2>{text.limits.title}</h2>
+    <p>{text.limits.body}</p>
+  </section>
+</ProjectPage>
+
+<style>
+  .chart {
+    margin-top: 3.4rem;
+  }
+  .times {
+    margin: 1.4rem 0 1.8rem;
+  }
+  .times div {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    align-items: center;
+    margin-top: 0.6rem;
+    color: #d6c9e4;
+    font-size: 1.05rem;
+  }
+  .times p {
+    position: relative;
+    max-width: none;
+    height: 2.7rem;
+    margin: 0;
+  }
+  .times i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 0.7rem;
+    background: #6b4a96;
+  }
+  .times .slow {
+    background: #ff2a63;
+  }
+  .times .voice {
+    background: #a878ff;
+  }
+  .times b {
+    position: absolute;
+    top: 50%;
+    padding-left: 0.7rem;
+    color: #f5f0ff;
+    font-size: 1.05rem;
+    font-weight: 500;
+    line-height: 1;
+    transform: translateY(-50%);
+    white-space: nowrap;
+  }
+  .times .inside {
+    padding-right: 1rem;
+    color: #14091a;
+    transform: translate(-100%, -50%);
+  }
+  .parts,
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3vw;
+    margin: 3.4rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .parts strong {
+    color: #a878ff;
+    font-size: 4rem;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  .parts p,
+  dd {
+    margin: 0.5rem 0 0;
+    color: #c3b4d2;
+    font-size: 1.08rem;
+    line-height: 1.55;
+  }
+  dt {
+    font-size: 1.35rem;
+    font-weight: 600;
+  }
+  dl div {
+    border-top: 2px solid #6b2a9b;
+    padding-top: 1.2rem;
+  }
+  dl div:last-child {
+    border-color: #ff2a63;
+  }
+  .scale {
+    position: relative;
+    display: grid;
+    grid-template-columns: 6.5fr 6fr 6fr 5.5fr;
+    gap: 3px;
+    margin-top: 1.8rem;
+  }
+  .scale span {
+    border-radius: 0.6rem;
+    padding: 0.8rem 1rem;
+    background: #3a2447;
+    color: #f5f0ff;
+  }
+  .scale span:nth-child(2) {
+    background: #6b4a96;
+  }
+  .scale span:nth-child(3) {
+    background: #9b1d6e;
+  }
+  .scale span:nth-child(4) {
+    background: #c0003c;
+  }
+  .scale i {
+    position: absolute;
+    inset: -0.7rem auto -0.7rem 0;
+    width: 4px;
+    border-radius: 4px;
+    background: #fff;
+  }
+  @media (max-width: 900px) {
+    .parts,
+    dl {
+      grid-template-columns: 1fr;
+      gap: 2.2rem;
+    }
+    .times div {
+      grid-template-columns: 1fr;
+    }
+    .scale span {
+      padding: 0.7rem 0.4rem;
+      font-size: 0.8rem;
+    }
+  }
+</style>

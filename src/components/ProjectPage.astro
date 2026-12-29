@@ -1,0 +1,372 @@
+---
+import '@fontsource-variable/outfit'
+import '../styles/glass.css'
+import { useTranslations } from '../i18n/utils'
+import ProjectDate from './ProjectDate.astro'
+
+interface Clip {
+  name: string
+  label: string
+  /** Texts of the button that turns the sound on and off, only when the loop has any. */
+  sound?: string[]
+}
+interface Text {
+  title: string
+  summary: string
+  /** Whose work it is, when it is not only mine. */
+  credit?: string
+  stack: string
+  note: string
+  video: Clip
+  code: string
+}
+interface Props {
+  lang: 'en' | 'es'
+  slug: 'sql-agent' | 'serenity'
+  text: Text
+  image: string
+}
+
+const { lang, slug, text, image } = Astro.props
+const t = useTranslations(lang)
+const home = lang === 'es' ? '/es/' : '/'
+const path = (code: string) => (code === 'es' ? `/es/${slug}/` : `/${slug}/`)
+const address = (code: string) => new URL(path(code), Astro.site).href
+const title = `${text.title}, jesusdrg`
+
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={text.summary} />
+    <meta name="theme-color" content="#050409" />
+    <link rel="canonical" href={address(lang)} />
+    <link rel="alternate" hreflang="en" href={address('en')} />
+    <link rel="alternate" hreflang="es" href={address('es')} />
+    <link rel="alternate" hreflang="x-default" href={address('en')} />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="jesusdrg" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={text.summary} />
+    <meta property="og:url" content={address(lang)} />
+    <meta property="og:image" content={new URL(image, Astro.site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href={home}><img src="/liquid/mark.svg" alt="" width="1265" height="605" />jesusdrg</a>
+      <nav>
+        <a href={`${home}#projects`}>{t('projects.title')}</a>
+        <a href={path(lang === 'en' ? 'es' : 'en')} hreflang={lang === 'en' ? 'es' : 'en'} aria-label={t('nav.language')}>{lang === 'en' ? 'ES' : 'EN'}</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div class="lead">
+          <h1>{text.title}</h1>
+          <div>
+            <p>{text.summary}</p>
+            {text.credit && <p class="credit">{text.credit}</p>}
+            <p class="quiet">{text.stack}</p>
+          </div>
+        </div>
+        <div class="pane"><video data-loop poster={`/videos/${text.video.name}.webp`} width="1440" height="810" muted loop playsinline preload="metadata" aria-label={text.video.label}><source src={`/videos/${text.video.name}.mp4`} type="video/mp4" /></video><i class="rim"></i></div>
+        <div class="under">
+          {text.video.sound && <button type="button" data-sound data-on={text.video.sound[0]} data-off={text.video.sound[1]}>{text.video.sound[0]}</button>}
+          <p class="quiet">{text.note}</p>
+        </div>
+      </section>
+
+      <slot />
+
+      <p class="links"><a href={text.code} target="_blank" rel="noopener noreferrer">{t('projects.code')}</a><a href={`${home}#projects`}>{t('projects.title')}</a><a href={`${home}#contact`}>{t('nav.contact')}</a></p>
+      <ProjectDate id={slug} lang={lang} />
+    </main>
+  </body>
+</html>
+
+<script>
+  import { turnRims } from '../liquid/rim'
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  // Loops only run while they are in sight, and never for those who asked for less motion.
+  const loops = [...document.querySelectorAll<HTMLVideoElement>('video[data-loop]')]
+  if (calm) loops.forEach((video) => (video.controls = true))
+  else {
+    const watch = new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target } of entries) {
+        const video = target as HTMLVideoElement
+        if (isIntersecting) video.play().catch(() => (video.controls = true))
+        else video.pause()
+      }
+    })
+    loops.forEach((video) => watch.observe(video))
+    turnRims()
+  }
+
+  const sound = document.querySelector<HTMLButtonElement>('[data-sound]')
+  sound?.addEventListener('click', () => {
+    const video = loops[0]!
+    video.muted = !video.muted
+    if (!video.muted) {
+      video.currentTime = 0
+      void video.play()
+    }
+    sound.textContent = video.muted ? sound.dataset.on! : sound.dataset.off!
+  })
+</script>
+
+<style is:global>
+  html {
+    background: #050409;
+    color: #f5f0ff;
+    font-family: 'Outfit Variable', sans-serif;
+  }
+  body {
+    margin: 0;
+    background: radial-gradient(90vw 70rem at 70% 0, #210b26, transparent), linear-gradient(#0c0611, #050409);
+    overflow-x: clip;
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  header,
+  nav,
+  .links,
+  .under {
+    display: flex;
+    align-items: center;
+  }
+  body > header {
+    justify-content: space-between;
+    padding: 3.2vh 5vw;
+  }
+  nav,
+  .links {
+    gap: 1.9rem;
+  }
+  a {
+    padding-bottom: 0.2rem;
+    border-bottom: 2px solid #c0003c;
+    color: #f5f0ff;
+    text-decoration: none;
+  }
+  a:focus-visible,
+  button:focus-visible,
+  video:focus-visible {
+    outline: 2px solid #a878ff;
+    outline-offset: 4px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0;
+    border: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .brand img {
+    width: 4.4rem;
+    height: auto;
+  }
+  main {
+    max-width: 82rem;
+    margin: 0 auto;
+    padding: 0 5vw 14vh;
+  }
+  section {
+    margin-top: 18vh;
+  }
+  .intro {
+    margin-top: 4vh;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    align-items: center;
+    gap: 5vw;
+  }
+  .lead p {
+    max-width: 78ch;
+  }
+  .intro .pane {
+    margin-top: 2.2rem;
+  }
+  .split .pane {
+    margin-top: 0;
+  }
+  .plain {
+    margin-top: 14vh;
+  }
+  h1,
+  h2 {
+    margin: 0;
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: clamp(3.2rem, 7.4vw, 6.4rem);
+  }
+  h2 {
+    font-size: clamp(2rem, 3.4vw, 3rem);
+  }
+  p {
+    max-width: 62ch;
+    margin: 1.1rem 0 0;
+    color: #d6c9e4;
+    font-size: clamp(1.05rem, 1.25vw, 1.3rem);
+    line-height: 1.62;
+    text-wrap: pretty;
+  }
+  .quiet {
+    color: #a493b8;
+    font-size: 1.05rem;
+  }
+  .under {
+    flex-wrap: wrap;
+    gap: 0.9rem 1.6rem;
+    margin-top: 1.4rem;
+  }
+  .under p {
+    margin: 0;
+  }
+  video,
+  .pane img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  button {
+    border: 0;
+    border-radius: 999px;
+    padding: 0.75rem 1.5rem;
+    background: radial-gradient(120% 160% at 50% 120%, #3a2040, #170a1c 70%);
+    box-shadow:
+      inset 0 0 0 1.5px rgb(155 29 110 / 0.9),
+      inset 0.45rem 0.35rem 0.55rem -0.35rem #a878ff,
+      inset -0.5rem -0.35rem 0.6rem -0.35rem #ff2a63;
+    color: #f5f0ff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .steps {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 1.6rem;
+    margin: 3.4rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .steps li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .steps svg {
+    width: 3.4rem;
+    margin-bottom: 0.9rem;
+    fill: none;
+    stroke: #b794ff;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .steps li:last-child svg {
+    stroke: #ff5a80;
+  }
+  /* The path from one step to the next. */
+  .steps li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 1.7rem;
+    left: 4.5rem;
+    right: -0.4rem;
+    height: 2px;
+    background: linear-gradient(90deg, #6b2a9b, #c0003c);
+  }
+  .steps strong {
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+  .steps span {
+    color: #c3b4d2;
+    line-height: 1.5;
+  }
+  .links {
+    flex-wrap: wrap;
+    margin-top: 14vh;
+  }
+  .credit {
+    padding-left: 1.1rem;
+    border-left: 3px solid #c0003c;
+    color: #f5f0ff;
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 600;
+  }
+  .phones {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    align-items: center;
+    gap: 3vw;
+  }
+  .phones .pane {
+    margin-top: 0;
+  }
+  @media (max-width: 900px) {
+    section,
+    .plain {
+      margin-top: 12vh;
+    }
+    .intro {
+      margin-top: 2vh;
+    }
+    .split {
+      grid-template-columns: 1fr;
+      gap: 1.6rem;
+    }
+    .phones {
+      grid-template-columns: 1fr 1fr;
+    }
+    .phones > div:first-child {
+      grid-column: 1 / -1;
+    }
+    .steps {
+      grid-auto-flow: row;
+      gap: 2.2rem;
+    }
+    .steps li {
+      padding-left: 5rem;
+    }
+    .steps svg {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+    .steps li:not(:last-child)::after {
+      top: 4.2rem;
+      left: 1.65rem;
+      right: auto;
+      bottom: -1.7rem;
+      width: 2px;
+      height: auto;
+      background: linear-gradient(#6b2a9b, #c0003c);
+    }
+  }
+</style>

@@ -3,6 +3,7 @@ import '@fontsource-variable/outfit'
 import '../styles/glass.css'
 import { angel } from '../data/angel'
 import { useTranslations } from '../i18n/utils'
+import ProjectDate from './ProjectDate.astro'
 
 interface Props {
   lang: 'en' | 'es'
@@ -120,6 +121,7 @@ const title = `${text.title}, jesusdrg`
           <p class="links"><a href={`${home}#projects`}>{text.back}</a><a href={`${home}#contact`}>{t('nav.contact')}</a></p>
         </div>
       </section>
+      <ProjectDate id="angel-game" lang={lang} />
     </main>
   </body>
 </html>
